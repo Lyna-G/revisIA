@@ -1,0 +1,26 @@
+﻿# Java / Maven
+target/
+*.class
+*.log
+
+# STS / Eclipse
+.metadata/
+.settings/
+.project
+.classpath
+.factorypath
+.sts4-cache/
+RemoteSystemsTempFiles/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+
+# Secrets (cle API de l'IA)
+.env
