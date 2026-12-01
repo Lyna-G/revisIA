@@ -4,6 +4,7 @@ import com.revisia.quiz_service.dto.QuizDtos.*;
 import com.revisia.quiz_service.model.Quiz;
 import com.revisia.quiz_service.model.QuizStatus;
 import com.revisia.quiz_service.service.QuizService;
+import com.revisia.quiz_service.service.SimulationService;         
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,14 +14,19 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;                                                
 
 @RestController
 @RequestMapping("/api/quizzes")
 public class QuizController {
 
     private final QuizService service;
+    private final SimulationService simulation;                     
 
-    public QuizController(QuizService service) { this.service = service; }
+    public QuizController(QuizService service, SimulationService simulation) {   
+        this.service = service;
+        this.simulation = simulation;
+    }
 
     private Long userId(Jwt jwt) { return ((Number) jwt.getClaim("userId")).longValue(); }
     private boolean isTeacher(Jwt jwt) { return "TEACHER".equals(jwt.getClaimAsString("scope")); }
@@ -55,6 +61,13 @@ public class QuizController {
     @PostMapping("/{id}/publish")
     public QuizDto publish(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         return QuizDto.summary(service.publish(id, userId(jwt)));
+    }
+
+    /** 🆕 Données de démo : chaque étudiant passe le quiz avec un niveau aléatoire. */
+    @PostMapping("/{id}/simulate")
+    public Map<String, Object> simulate(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        int count = simulation.simulate(id, userId(jwt), jwt.getTokenValue());
+        return Map.of("quizId", id, "simulatedAttempts", count);
     }
 
     // ===== ENSEIGNANT + ÉTUDIANT =====

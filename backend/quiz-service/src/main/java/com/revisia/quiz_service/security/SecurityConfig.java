@@ -36,7 +36,7 @@ public class SecurityConfig {
                 // nécessaire pour le streaming (SSE) de l'explication
                 .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                 // actions réservées à l'enseignant
-                .requestMatchers(HttpMethod.POST, "/api/quizzes/generate", "/api/quizzes/*/publish").hasAuthority("SCOPE_TEACHER")
+                .requestMatchers(HttpMethod.POST, "/api/quizzes/generate", "/api/quizzes/*/publish", "/api/quizzes/*/simulate").hasAuthority("SCOPE_TEACHER")
                 .requestMatchers(HttpMethod.PUT, "/api/quizzes/**").hasAuthority("SCOPE_TEACHER")
                 .requestMatchers(HttpMethod.DELETE, "/api/quizzes/**").hasAuthority("SCOPE_TEACHER")
                 .requestMatchers("/api/quizzes/mine").hasAuthority("SCOPE_TEACHER")
