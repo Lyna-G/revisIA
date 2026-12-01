@@ -40,6 +40,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/quizzes/**").hasAuthority("SCOPE_TEACHER")
                 .requestMatchers(HttpMethod.DELETE, "/api/quizzes/**").hasAuthority("SCOPE_TEACHER")
                 .requestMatchers("/api/quizzes/mine").hasAuthority("SCOPE_TEACHER")
+                .requestMatchers("/api/attempts/**").hasAuthority("SCOPE_STUDENT")
                 // page de test GraphQL
                 .requestMatchers("/graphiql/**").permitAll()
                 .anyRequest().authenticated())
