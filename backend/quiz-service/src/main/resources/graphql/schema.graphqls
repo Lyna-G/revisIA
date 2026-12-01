@@ -1,0 +1,45 @@
+# Le contrat GraphQL : ce que le front peut demander
+
+type Query {
+    "Vue d'ensemble de l'enseignant connecté"
+    dashboard: TeacherDashboard!
+    "Statistiques d'un quiz précis"
+    quizStats(quizId: ID!): QuizStats
+}
+
+type TeacherDashboard {
+    totalQuizzes: Int!
+    publishedQuizzes: Int!
+    totalAttempts: Int!
+    averagePercent: Float!
+    quizzes: [QuizStats!]!
+}
+
+type QuizStats {
+    quizId: ID!
+    title: String!
+    status: String!
+    coverImageUrl: String
+    attemptCount: Int!
+    averagePercent: Float!
+    bestPercent: Int!
+    "Calculé seulement si demandé"
+    mostMissed(limit: Int = 3): [MissedQuestion!]!
+    recentAttempts(limit: Int = 5): [AttemptInfo!]!
+}
+
+type MissedQuestion {
+    questionId: ID!
+    position: Int!
+    text: String!
+    missCount: Int!
+    missRate: Float!
+}
+
+type AttemptInfo {
+    studentName: String!
+    score: Int!
+    total: Int!
+    percent: Int!
+    createdAt: String!
+}
