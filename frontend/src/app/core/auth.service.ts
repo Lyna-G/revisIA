@@ -35,8 +35,8 @@ export class AuthService {
   }
 
   /** Page d'accueil selon le rôle (l'espace prof viendra à l'étape suivante) */
-  homeUrl(): string {
-    return '/quizzes';
+    homeUrl(): string {
+    return this.isTeacher() ? '/teacher' : '/quizzes';
   }
 
   private load(): AuthResponse | null {

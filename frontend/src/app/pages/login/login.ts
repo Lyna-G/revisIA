@@ -12,12 +12,16 @@ import { AuthService } from '../../core/auth.service';
 export class Login {
   private auth = inject(AuthService);
   private router = inject(Router);
+    constructor() {
+  
+    if (this.auth.isLoggedIn()) this.router.navigateByUrl(this.auth.homeUrl());
+  }
 
   email = '';
   password = '';
   loading = signal(false);
   error = signal('');
-
+ 
   submit(): void {
     this.loading.set(true);
     this.error.set('');

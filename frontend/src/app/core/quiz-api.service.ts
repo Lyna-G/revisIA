@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { AttemptResult, Quiz } from './models';
+import { AttemptResult, Course, Quiz } from './models';
 import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
@@ -14,6 +14,27 @@ export class QuizApi {
 
   get(id: number) {
     return this.http.get<Quiz>(`/api/quizzes/${id}`);
+  }
+   // ===== ENSEIGNANT =====
+
+  myCourses() {
+    return this.http.get<Course[]>('/api/courses/mine');
+  }
+
+  /** Upload du PDF (multipart/form-data) */
+  uploadCourse(title: string, file: File) {
+    const form = new FormData();
+    form.append('title', title);
+    form.append('file', file);
+    return this.http.post<Course>('/api/courses', form);
+  }
+
+  generate(courseId: number, title: string, questionCount: number, difficulty: string) {
+    return this.http.post<Quiz>('/api/quizzes/generate', { courseId, title, questionCount, difficulty });
+  }
+
+  myQuizzes() {
+    return this.http.get<Quiz[]>('/api/quizzes/mine');
   }
 
   /** L'étudiant envoie ses réponses -> note + correction */

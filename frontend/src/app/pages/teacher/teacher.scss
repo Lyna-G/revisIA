@@ -1,0 +1,25 @@
+.layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+h2 { margin-top: 0; }
+label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 14px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.full { width: 100%; margin-top: 20px; }
+
+.quiz-row {
+  display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #f0f0f0;
+  img { width: 90px; height: 54px; object-fit: cover; border-radius: 8px; }
+  .info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  small { color: var(--muted); }
+}
+.status {
+  padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap;
+  &.GENERATING { background: #fef3c7; color: #92400e; animation: pulse 1.5s infinite; }
+  &.DRAFT { background: #e0e7ff; color: #3730a3; }
+  &.PUBLISHED { background: #dcfce7; color: #166534; }
+  &.FAILED { background: #fee2e2; color: #991b1b; }
+}
+@keyframes pulse { 50% { opacity: .5; } }
+
+.toast {
+  position: fixed; top: 80px; right: 24px; z-index: 10; max-width: 380px;
+  background: #111827; color: white; padding: 14px 18px; border-radius: 12px; box-shadow: var(--shadow);
+}

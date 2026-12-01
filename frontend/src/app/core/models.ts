@@ -63,3 +63,10 @@ export interface AttemptResult {
   createdAt: string;
   details: QuestionResult[];
 }
+export interface Course {
+  id: number;
+  title: string;
+  fileName: string;
+  length: number;
+  createdAt: string;
+}

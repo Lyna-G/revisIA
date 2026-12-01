@@ -1,0 +1,69 @@
+@if (toast()) {
+  <div class="toast">{{ toast() }}</div>
+}
+
+<div class="layout">
+  <!-- ===== NOUVEAU QUIZ ===== -->
+  <div class="card">
+    <h2>✨ Nouveau quiz</h2>
+
+    <label>Titre du quiz</label>
+    <input [(ngModel)]="title" placeholder="Ex : Quiz micro-services" />
+
+    <label>Cours</label>
+    <select [(ngModel)]="courseId">
+      <option [ngValue]="null">📄 Importer un nouveau PDF</option>
+      @for (c of courses(); track c.id) {
+        <option [ngValue]="c.id">{{ c.title }} ({{ c.fileName }})</option>
+      }
+    </select>
+
+    @if (courseId === null) {
+      <label>Fichier PDF</label>
+      <input type="file" accept="application/pdf" (change)="onFile($event)" />
+    }
+
+    <div class="row">
+      <div>
+        <label>Difficulté</label>
+        <select [(ngModel)]="difficulty">
+          <option value="FACILE">Facile</option>
+          <option value="MOYEN">Moyen</option>
+          <option value="DIFFICILE">Difficile</option>
+        </select>
+      </div>
+      <div>
+        <label>Questions (5 à 20)</label>
+        <input type="number" min="5" max="20" [(ngModel)]="questionCount" />
+      </div>
+    </div>
+
+    @if (formError()) {
+      <p class="error">{{ formError() }}</p>
+    }
+
+    <button class="btn full" (click)="generate()" [disabled]="sending()">
+      {{ sending() ? 'Envoi…' : '🤖 Générer avec l’IA' }}
+    </button>
+  </div>
+
+  <!-- ===== MES QUIZ ===== -->
+  <div class="card">
+    <h2>📋 Mes quiz</h2>
+    @for (q of quizzes(); track q.id) {
+      <div class="quiz-row">
+        <img [src]="q.coverImageUrl" [alt]="q.title" />
+        <div class="info">
+          <strong>{{ q.title }}</strong>
+          <small>{{ q.difficulty }} · {{ q.questionCount }} questions · {{ q.createdAt | date:'dd/MM HH:mm' }}</small>
+          @if (q.status === 'FAILED') {
+            <small class="error">{{ q.errorMessage }}</small>
+          }
+        </div>
+        <span class="status" [class]="q.status">{{ statusLabel(q.status) }}</span>
+      </div>
+    } @empty {
+      <p>Aucun quiz pour l’instant.</p>
+    }
+  </div>
+</div>
