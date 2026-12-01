@@ -41,3 +41,25 @@ export interface Quiz {
   createdAt: string;
   questions: Question[];
 }
+export interface QuestionResult {
+  questionId: number;
+  position: number;
+  questionText: string;
+  chosenAnswerId: number | null;
+  chosenAnswerText: string;
+  correctAnswerId: number;
+  correctAnswerText: string;
+  correct: boolean;
+  explanation: string | null;
+}
+
+export interface AttemptResult {
+  id: number;
+  quizId: number;
+  quizTitle: string;
+  score: number;
+  total: number;
+  percent: number;
+  createdAt: string;
+  details: QuestionResult[];
+}

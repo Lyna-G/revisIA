@@ -1,0 +1,72 @@
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (quiz(); as quiz) {
+  <div class="header card">
+    <img [src]="quiz.coverImageUrl" [alt]="quiz.title" />
+    <div>
+      <h2>{{ quiz.title }}</h2>
+      <span class="badge">{{ quiz.difficulty }}</span>
+    </div>
+  </div>
+
+  <!-- ===== RÉSULTAT ===== -->
+  @if (result(); as r) {
+    <div class="card score" [class.good]="r.percent >= 50">
+      <div class="big">{{ r.score }} / {{ r.total }}</div>
+      <div>{{ r.percent }} % — {{ r.percent >= 50 ? 'Bravo ! 🎉' : 'Continue à réviser 💪' }}</div>
+    </div>
+
+    @for (d of r.details; track d.questionId) {
+      <div class="card question" [class.ok]="d.correct" [class.ko]="!d.correct">
+        <h3>{{ d.position }}. {{ d.questionText }}</h3>
+        <p>{{ d.correct ? '✅' : '❌' }} Ta réponse : <strong>{{ d.chosenAnswerText }}</strong></p>
+        @if (!d.correct) {
+          <p>✔️ Bonne réponse : <strong>{{ d.correctAnswerText }}</strong></p>
+        }
+        @if (d.explanation) {
+          <p class="muted">💡 {{ d.explanation }}</p>
+        }
+
+        @if (!d.correct) {
+          @if (explanations()[d.questionId] === undefined) {
+            <button class="btn" (click)="explain(d.questionId)" [disabled]="streaming() !== null">
+              🤖 Explique-moi
+            </button>
+          } @else {
+            <div class="ai">
+              <strong>🤖 RévisIA :</strong>
+              {{ explanations()[d.questionId] }}@if (streaming() === d.questionId) {<span class="cursor">▍</span>}
+            </div>
+          }
+        }
+      </div>
+    }
+
+    <a class="btn" routerLink="/quizzes">← Retour aux quiz</a>
+  }
+
+  <!-- ===== QUESTIONS ===== -->
+  @else {
+    @for (q of quiz.questions; track q.id) {
+      <div class="card question">
+        <h3>{{ q.position }}. {{ q.text }}</h3>
+        <div class="answers">
+          @for (a of q.answers; track a.id) {
+            <button class="answer" [class.selected]="choices()[q.id] === a.id" (click)="choose(q.id, a.id)">
+              {{ a.text }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="footer">
+      <span>{{ answeredCount() }} / {{ quiz.questions.length }} réponses</span>
+      <button class="btn" (click)="submit()" [disabled]="!allAnswered() || submitting()">
+        {{ submitting() ? 'Correction…' : 'Valider mes réponses' }}
+      </button>
+    </div>
+  }
+}

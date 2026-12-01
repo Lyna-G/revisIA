@@ -13,7 +13,9 @@
             <span class="badge">{{ quiz.difficulty }}</span>
             {{ quiz.questionCount }} questions · {{ quiz.createdAt | date:'dd/MM/yyyy' }}
           </p>
-          <button class="btn">Commencer ▶</button>
+                    @if (!auth.isTeacher()) {
+            <a class="btn" [routerLink]="['/quizzes', quiz.id]">Commencer ▶</a>
+          }
         </div>
       </div>
     } @empty {

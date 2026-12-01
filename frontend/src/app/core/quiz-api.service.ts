@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Quiz } from './models';
+import { AttemptResult, Quiz } from './models';
+import { AuthService } from './auth.service';
 
-/** Tous les appels REST liés aux quiz (on complètera au fur et à mesure) */
 @Injectable({ providedIn: 'root' })
 export class QuizApi {
   private http = inject(HttpClient);
+  private auth = inject(AuthService);
 
   published() {
     return this.http.get<Quiz[]>('/api/quizzes/published');
@@ -13,5 +14,45 @@ export class QuizApi {
 
   get(id: number) {
     return this.http.get<Quiz>(`/api/quizzes/${id}`);
+  }
+
+  /** L'étudiant envoie ses réponses -> note + correction */
+  submitAttempt(quizId: number, answers: { questionId: number; answerId: number }[]) {
+    return this.http.post<AttemptResult>('/api/attempts', { quizId, answers });
+  }
+
+  /**
+   * Explication IA en streaming (Server-Sent Events).
+   * On lit la réponse morceau par morceau et on appelle onChunk pour chaque texte reçu.
+   */
+  async explain(attemptId: number, questionId: number, onChunk: (text: string) => void): Promise<void> {
+    const res = await fetch(`/api/attempts/${attemptId}/questions/${questionId}/explain`, {
+      headers: {
+        Authorization: `Bearer ${this.auth.token()}`,
+        Accept: 'text/event-stream'
+      }
+    });
+    if (!res.ok || !res.body) throw new Error('Erreur HTTP ' + res.status);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      // un événement SSE se termine par une ligne vide
+      const events = buffer.split('\n\n');
+      buffer = events.pop()!;               // le dernier est peut-être incomplet
+
+      for (const event of events) {
+        const lines = event.split('\n');
+        const name = lines.find(l => l.startsWith('event:'))?.slice(6).trim();
+        const data = lines.filter(l => l.startsWith('data:')).map(l => l.slice(5)).join('\n');
+        if (name === 'chunk' && data) onChunk(JSON.parse(data).text);
+      }
+    }
   }
 }
