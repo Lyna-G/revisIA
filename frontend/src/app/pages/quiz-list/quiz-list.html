@@ -1,0 +1,23 @@
+<h2>📚 Quiz disponibles</h2>
+
+@if (loading()) {
+  <p>Chargement…</p>
+} @else {
+  <div class="grid">
+    @for (quiz of quizzes(); track quiz.id) {
+      <div class="card quiz-card">
+        <img [src]="quiz.coverImageUrl" [alt]="quiz.title" />
+        <div class="body">
+          <h3>{{ quiz.title }}</h3>
+          <p>
+            <span class="badge">{{ quiz.difficulty }}</span>
+            {{ quiz.questionCount }} questions · {{ quiz.createdAt | date:'dd/MM/yyyy' }}
+          </p>
+          <button class="btn">Commencer ▶</button>
+        </div>
+      </div>
+    } @empty {
+      <p>Aucun quiz publié pour le moment.</p>
+    }
+  </div>
+}

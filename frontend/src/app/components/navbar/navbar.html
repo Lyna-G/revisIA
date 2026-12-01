@@ -1,0 +1,18 @@
+@if (auth.user(); as user) {
+  <nav>
+    <a class="logo" routerLink="/">🎓 RévisIA</a>
+
+    <div class="links">
+      <a routerLink="/quizzes">Quiz</a>
+    </div>
+
+    <div class="profile">
+      <img [src]="user.avatarUrl" [alt]="user.fullName" />
+      <div>
+        <strong>{{ user.fullName }}</strong>
+        <span class="badge">{{ user.role === 'TEACHER' ? 'Enseignant' : 'Étudiant' }}</span>
+      </div>
+      <button class="btn secondary" (click)="auth.logout()">Déconnexion</button>
+    </div>
+  </nav>
+}

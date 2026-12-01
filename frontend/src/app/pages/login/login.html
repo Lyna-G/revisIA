@@ -1,0 +1,28 @@
+<div class="login-page">
+  <div class="card login-card">
+    <h1>🎓 RévisIA</h1>
+    <p class="subtitle">L'IA propose, l'enseignant décide.</p>
+
+    <form (ngSubmit)="submit()">
+      <label>Email</label>
+      <input type="email" name="email" [(ngModel)]="email" required />
+
+      <label>Mot de passe</label>
+      <input type="password" name="password" [(ngModel)]="password" required />
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <button class="btn full" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Connexion…' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <div class="demo">
+      <span>Comptes de démo :</span>
+      <button class="btn secondary" type="button" (click)="fill('prof@revisia.com')">👩‍🏫 Prof</button>
+      <button class="btn secondary" type="button" (click)="fill('etudiant1@revisia.com')">🧑‍🎓 Étudiant</button>
+    </div>
+  </div>
+</div>
