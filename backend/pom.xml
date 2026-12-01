@@ -26,6 +26,7 @@
         <module>user-service</module>
         <module>course-service</module>
         <module>ai-service</module>
+        <module>quiz-service</module>
     </modules>
     
 
