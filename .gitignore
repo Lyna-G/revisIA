@@ -24,3 +24,4 @@ Thumbs.db
 
 # Secrets (cle API de l'IA)
 .env
+uploads/

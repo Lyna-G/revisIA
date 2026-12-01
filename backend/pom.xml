@@ -25,6 +25,7 @@
         <module>gateway-service</module>
         <module>user-service</module>
         <module>course-service</module>
+        <module>ai-service</module>
     </modules>
     
 

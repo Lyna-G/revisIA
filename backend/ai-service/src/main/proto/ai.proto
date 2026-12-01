@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package revisia.ai;
+
+// Les classes Java générées iront dans ce package
+option java_multiple_files = true;
+option java_package = "com.revisia.ai.grpc";
+
+// ===== Le service : les 2 fonctions proposées par l'ai-service =====
+service AiService {
+
+  // 1. Générer un quiz à partir du texte d'un cours (appel simple : 1 requête -> 1 réponse)
+  rpc GenerateQuiz (GenerateQuizRequest) returns (GenerateQuizResponse);
+
+  // 2. Expliquer une question ratée, MOT APRÈS MOT
+  //    "stream" = le serveur renvoie la réponse en plusieurs morceaux (server streaming)
+  rpc Explain (ExplainRequest) returns (stream ExplainChunk);
+}
+
+// ===== Les messages échangés =====
+
+message GenerateQuizRequest {
+  string course_text    = 1;  // texte extrait du PDF
+  int32  question_count = 2;  // de 5 à 20
+  string difficulty     = 3;  // FACILE, MOYEN, DIFFICILE
+}
+
+message Answer {
+  string text    = 1;
+  bool   correct = 2;          // true si c'est la bonne réponse
+}
+
+message Question {
+  string text            = 1;
+  repeated Answer answers = 2; // "repeated" = une liste
+  string explanation     = 3;
+}
+
+message GenerateQuizResponse {
+  repeated Question questions = 1;
+}
+
+message ExplainRequest {
+  string question       = 1;
+  string correct_answer = 2;
+  string student_answer = 3;
+}
+
+message ExplainChunk {
+  string text = 1;             // un morceau de l'explication (quelques mots)
+}
