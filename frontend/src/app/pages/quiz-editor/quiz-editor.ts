@@ -19,6 +19,7 @@ interface QuestionForm {
 export class QuizEditor {
   private api = inject(QuizApi);
   private route = inject(ActivatedRoute);
+  readonly letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   quiz = signal<Quiz | null>(null);
   editingId = signal<number | null>(null);   // question en cours de modification
@@ -73,7 +74,7 @@ export class QuizEditor {
     if (!confirm(`Supprimer la question ${q.position} ?`)) return;
     this.api.deleteQuestion(this.quiz()!.id, q.id).subscribe(quiz => {
       this.quiz.set(quiz);
-      this.flash('🗑️ Question supprimée');
+      this.flash(' Question supprimée');
     });
   }
 
@@ -83,7 +84,7 @@ export class QuizEditor {
     this.api.publish(this.quiz()!.id).subscribe({
       next: () => {
         this.quiz.update(q => ({ ...q!, status: 'PUBLISHED' }));
-        this.flash('🚀 Quiz publié ! Les étudiants peuvent le passer.');
+        this.flash(' Quiz publié ! Les étudiants peuvent le passer.');
       },
       error: () => this.error.set('Impossible de publier (quiz vide ?)')
     });

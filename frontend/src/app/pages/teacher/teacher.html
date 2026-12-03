@@ -1,70 +1,98 @@
 @if (toast()) {
-  <div class="toast">{{ toast() }}</div>
+  <div class="toast" role="status">{{ toast() }}</div>
 }
+
+<header class="head">
+  <div>
+    <span class="eyebrow">Espace enseignant</span>
+    <h1>Mes quiz</h1>
+  </div>
+  <div class="counters">
+    <div><strong>{{ count().draft }}</strong><span>Brouillons</span></div>
+    <div><strong>{{ count().published }}</strong><span>Publiés</span></div>
+    <div><strong class="pulse-text">{{ count().generating }}</strong><span>En génération</span></div>
+  </div>
+</header>
 
 <div class="layout">
   <!-- ===== NOUVEAU QUIZ ===== -->
-  <div class="card">
-    <h2>✨ Nouveau quiz</h2>
+  <section class="card form">
+    <h2>Nouveau quiz</h2>
+    <p class="muted">L'IA propose les questions, vous les relisez avant publication.</p>
 
-    <label>Titre du quiz</label>
-    <input [(ngModel)]="title" placeholder="Ex : Quiz micro-services" />
+    <label for="title">Titre du quiz</label>
+    <input id="title" [(ngModel)]="title" placeholder="Ex : Quiz micro-services" />
 
-    <label>Cours</label>
-    <select [(ngModel)]="courseId">
-      <option [ngValue]="null">📄 Importer un nouveau PDF</option>
+    <label for="course">Cours</label>
+    <select id="course" [(ngModel)]="courseId">
+      <option [ngValue]="null">Importer un nouveau PDF</option>
       @for (c of courses(); track c.id) {
-        <option [ngValue]="c.id">{{ c.title }} ({{ c.fileName }})</option>
+        <option [ngValue]="c.id">{{ c.title }}</option>
       }
     </select>
 
     @if (courseId === null) {
-      <label>Fichier PDF</label>
-      <input type="file" accept="application/pdf" (change)="onFile($event)" />
+      <label class="dropzone" [class.filled]="file">
+        <input type="file" accept="application/pdf" (change)="onFile($event)" />
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15l3-3 3 3"/>
+        </svg>
+        @if (file) {
+          <strong>{{ file.name }}</strong>
+          <span>Cliquer pour changer</span>
+        } @else {
+          <strong>Choisir un PDF</strong>
+          <span>20 Mo maximum</span>
+        }
+      </label>
     }
 
-    <div class="row">
-      <div>
-        <label>Difficulté</label>
-        <select [(ngModel)]="difficulty">
-          <option value="FACILE">Facile</option>
-          <option value="MOYEN">Moyen</option>
-          <option value="DIFFICILE">Difficile</option>
-        </select>
-      </div>
-      <div>
-        <label>Questions (5 à 20)</label>
-        <input type="number" min="5" max="20" [(ngModel)]="questionCount" />
-      </div>
+    <label>Difficulté</label>
+    <div class="segmented">
+      @for (d of difficulties; track d.value) {
+        <button type="button" [class.active]="difficulty === d.value" (click)="difficulty = d.value">{{ d.label }}</button>
+      }
     </div>
+
+    <label for="count">Nombre de questions <strong class="count">{{ questionCount }}</strong></label>
+    <input id="count" type="range" min="5" max="20" [(ngModel)]="questionCount" />
 
     @if (formError()) {
       <p class="error">{{ formError() }}</p>
     }
 
     <button class="btn full" (click)="generate()" [disabled]="sending()">
-      {{ sending() ? 'Envoi…' : '🤖 Générer avec l’IA' }}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>
+      </svg>
+      {{ sending() ? 'Envoi…' : 'Générer avec l’IA' }}
     </button>
-  </div>
+  </section>
 
-  <!-- ===== MES QUIZ ===== -->
-  <div class="card">
-    <h2>📋 Mes quiz</h2>
+  <!-- ===== LISTE ===== -->
+  <section class="card list">
     @for (q of quizzes(); track q.id) {
-           <div class="quiz-row" [class.clickable]="q.status === 'DRAFT' || q.status === 'PUBLISHED'"
-           [routerLink]="q.status === 'DRAFT' || q.status === 'PUBLISHED' ? ['/teacher/quizzes', q.id] : null">
+      <a class="row" [class.disabled]="!isOpenable(q)"
+         [routerLink]="isOpenable(q) ? ['/teacher/quizzes', q.id] : null">
         <img [src]="q.coverImageUrl" [alt]="q.title" />
         <div class="info">
           <strong>{{ q.title }}</strong>
-          <small>{{ q.difficulty }} · {{ q.questionCount }} questions · {{ q.createdAt | date:'dd/MM HH:mm' }}</small>
+          <span>{{ q.difficulty }} · {{ q.questionCount }} questions · {{ q.createdAt | date:'dd/MM HH:mm' }}</span>
           @if (q.status === 'FAILED') {
-            <small class="error">{{ q.errorMessage }}</small>
+            <span class="error">{{ q.errorMessage }}</span>
           }
         </div>
-        <span class="status" [class]="q.status">{{ statusLabel(q.status) }}</span>
-      </div>
+        <span class="status" [class]="q.status">
+          <i></i>{{ statusLabel(q.status) }}
+        </span>
+      </a>
     } @empty {
-      <p>Aucun quiz pour l’instant.</p>
+      <div class="empty">
+        <h3>Aucun quiz pour l'instant</h3>
+        <p class="muted">Importez un cours PDF à gauche pour générer votre premier quiz.</p>
+      </div>
     }
-  </div>
+  </section>
 </div>
