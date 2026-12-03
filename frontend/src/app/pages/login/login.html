@@ -1,14 +1,47 @@
-<div class="login-page">
-  <div class="card login-card">
-    <h1>🎓 RévisIA</h1>
-    <p class="subtitle">L'IA propose, l'enseignant décide.</p>
+<div class="login">
+  <!-- ===== Présentation ===== -->
+  <section class="brand">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>
+      </svg>
+      RévisIA
+    </div>
+
+    <span class="eyebrow">Plateforme de révision</span>
+    <h1>L'IA propose,<br /><span>l'enseignant décide.</span></h1>
+
+    <ul class="features">
+      <li>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Quiz générés à partir de vos cours PDF
+      </li>
+      <li>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Correction immédiate et détaillée
+      </li>
+      <li>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Explications de l'IA en temps réel
+      </li>
+    </ul>
+  </section>
+
+  <!-- ===== Formulaire ===== -->
+  <section class="card form-card">
+    <h2>Connexion</h2>
+    <p class="muted">Accède à ton espace RévisIA.</p>
 
     <form (ngSubmit)="submit()">
-      <label>Email</label>
-      <input type="email" name="email" [(ngModel)]="email" required />
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" [(ngModel)]="email" placeholder="prenom@revisia.com" required />
 
-      <label>Mot de passe</label>
-      <input type="password" name="password" [(ngModel)]="password" required />
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" name="password" [(ngModel)]="password" placeholder="••••••••" required />
 
       @if (error()) {
         <p class="error">{{ error() }}</p>
@@ -20,9 +53,11 @@
     </form>
 
     <div class="demo">
-      <span>Comptes de démo :</span>
-      <button class="btn secondary" type="button" (click)="fill('prof@revisia.com')">👩‍🏫 Prof</button>
-      <button class="btn secondary" type="button" (click)="fill('etudiant1@revisia.com')">🧑‍🎓 Étudiant</button>
+      <span>Comptes de démo</span>
+      <div class="demo-buttons">
+        <button class="btn secondary" type="button" (click)="fill('prof@revisia.com')">Enseignant</button>
+        <button class="btn secondary" type="button" (click)="fill('etudiant1@revisia.com')">Étudiant</button>
+      </div>
     </div>
-  </div>
+  </section>
 </div>

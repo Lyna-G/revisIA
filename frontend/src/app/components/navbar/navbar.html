@@ -1,21 +1,27 @@
 @if (auth.user(); as user) {
   <nav>
-    <a class="logo" routerLink="/">🎓 RévisIA</a>
+    <a class="logo" [routerLink]="auth.homeUrl()">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>
+      </svg>
+      <span>RévisIA</span>
+    </a>
 
     <div class="links">
       @if (user.role === 'TEACHER') {
-        <a routerLink="/teacher">Mes quiz</a>
-        <a routerLink="/teacher/dashboard">Tableau de bord</a>
+        <a routerLink="/teacher" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Mes quiz</a>
+        <a routerLink="/teacher/dashboard" routerLinkActive="active">Tableau de bord</a>
       } @else {
-        <a routerLink="/quizzes">Quiz</a>
+        <a routerLink="/quizzes" routerLinkActive="active">Quiz</a>
       }
     </div>
 
     <div class="profile">
       <img [src]="user.avatarUrl" [alt]="user.fullName" />
-      <div>
+      <div class="who">
         <strong>{{ user.fullName }}</strong>
-        <span class="badge">{{ user.role === 'TEACHER' ? 'Enseignant' : 'Étudiant' }}</span>
+        <span>{{ user.role === 'TEACHER' ? 'Enseignant' : 'Étudiant' }}</span>
       </div>
       <button class="btn secondary" (click)="auth.logout()">Déconnexion</button>
     </div>
