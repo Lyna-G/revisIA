@@ -2,9 +2,10 @@
   <nav>
     <a class="logo" routerLink="/">🎓 RévisIA</a>
 
-        <div class="links">
+    <div class="links">
       @if (user.role === 'TEACHER') {
         <a routerLink="/teacher">Mes quiz</a>
+        <a routerLink="/teacher/dashboard">Tableau de bord</a>
       } @else {
         <a routerLink="/quizzes">Quiz</a>
       }

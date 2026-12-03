@@ -70,3 +70,39 @@ export interface Course {
   length: number;
   createdAt: string;
 }
+// ===== Types du tableau de bord (GraphQL) =====
+export interface MissedQuestion {
+  questionId: number;
+  position: number;
+  text: string;
+  missCount: number;
+  missRate: number;
+}
+
+export interface AttemptInfo {
+  studentName: string;
+  score: number;
+  total: number;
+  percent: number;
+  createdAt: string;
+}
+
+export interface QuizStats {
+  quizId: number;
+  title: string;
+  status: string;
+  coverImageUrl: string;
+  attemptCount: number;
+  averagePercent: number;
+  bestPercent: number;
+  mostMissed: MissedQuestion[];
+  recentAttempts: AttemptInfo[];
+}
+
+export interface TeacherDashboard {
+  totalQuizzes: number;
+  publishedQuizzes: number;
+  totalAttempts: number;
+  averagePercent: number;
+  quizzes: QuizStats[];
+}

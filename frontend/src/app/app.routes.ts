@@ -5,6 +5,7 @@ import { QuizList } from './pages/quiz-list/quiz-list';
 import { QuizPlay } from './pages/quiz-play/quiz-play';
 import { Teacher } from './pages/teacher/teacher';
 import { QuizEditor } from './pages/quiz-editor/quiz-editor';
+import { Dashboard } from './pages/dashboard/dashboard';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -12,6 +13,7 @@ export const routes: Routes = [
   { path: 'quizzes/:id', component: QuizPlay, canActivate: [roleGuard('STUDENT')] },
   { path: 'teacher', component: Teacher, canActivate: [roleGuard('TEACHER')] },
   { path: 'teacher/quizzes/:id', component: QuizEditor, canActivate: [roleGuard('TEACHER')] },
+  { path: 'teacher/dashboard', component: Dashboard, canActivate: [roleGuard('TEACHER')] },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' }
 ];

@@ -1,12 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { AttemptResult, Course, Quiz } from './models';
+import { map } from 'rxjs';
+import { AttemptResult, Course, Quiz, TeacherDashboard } from './models';
 import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class QuizApi {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
+
+  // ===== ÉTUDIANT + ENSEIGNANT =====
 
   published() {
     return this.http.get<Quiz[]>('/api/quizzes/published');
@@ -15,7 +18,8 @@ export class QuizApi {
   get(id: number) {
     return this.http.get<Quiz>(`/api/quizzes/${id}`);
   }
-   // ===== ENSEIGNANT =====
+
+  // ===== ENSEIGNANT =====
 
   myCourses() {
     return this.http.get<Course[]>('/api/courses/mine');
@@ -36,6 +40,7 @@ export class QuizApi {
   myQuizzes() {
     return this.http.get<Quiz[]>('/api/quizzes/mine');
   }
+
   updateQuestion(quizId: number, questionId: number, body: {
     text: string; explanation: string; answers: { text: string; correct: boolean }[];
   }) {
@@ -49,6 +54,36 @@ export class QuizApi {
   publish(quizId: number) {
     return this.http.post<Quiz>(`/api/quizzes/${quizId}/publish`, {});
   }
+
+  /** Données de démo : 30 tentatives aléatoires */
+  simulate(quizId: number) {
+    return this.http.post<{ simulatedAttempts: number }>(`/api/quizzes/${quizId}/simulate`, {});
+  }
+
+  /** Tableau de bord : UNE requête GraphQL qui décrit exactement les champs voulus */
+  dashboard() {
+    const query = `
+      query {
+        dashboard {
+          totalQuizzes
+          publishedQuizzes
+          totalAttempts
+          averagePercent
+          quizzes {
+            quizId title status coverImageUrl
+            attemptCount averagePercent bestPercent
+            mostMissed(limit: 3) { questionId position text missCount missRate }
+            recentAttempts(limit: 5) { studentName score total percent createdAt }
+          }
+        }
+      }`;
+    return this.http
+      .post<{ data: { dashboard: TeacherDashboard } }>('/graphql', { query })
+      .pipe(map(res => res.data.dashboard));
+  }
+
+  // ===== ÉTUDIANT =====
+
   /** L'étudiant envoie ses réponses -> note + correction */
   submitAttempt(quizId: number, answers: { questionId: number; answerId: number }[]) {
     return this.http.post<AttemptResult>('/api/attempts', { quizId, answers });

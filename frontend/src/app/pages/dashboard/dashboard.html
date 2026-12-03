@@ -1,0 +1,82 @@
+<h2>📊 Tableau de bord</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (data(); as d) {
+  <!-- ===== INDICATEURS ===== -->
+  <div class="kpis">
+    <div class="card kpi"><span>Quiz créés</span><strong>{{ d.totalQuizzes }}</strong></div>
+    <div class="card kpi"><span>Quiz publiés</span><strong>{{ d.publishedQuizzes }}</strong></div>
+    <div class="card kpi"><span>Tentatives</span><strong>{{ d.totalAttempts }}</strong></div>
+    <div class="card kpi">
+      <span>Moyenne générale</span>
+      <strong [style.color]="color(d.averagePercent)">{{ d.averagePercent }} %</strong>
+    </div>
+  </div>
+
+  <!-- ===== GRAPHIQUE : MOYENNE PAR QUIZ ===== -->
+  <div class="card">
+    <h3>Moyenne par quiz</h3>
+    <div class="chart">
+      @for (q of d.quizzes; track q.quizId) {
+        <div class="bar-col">
+          <span class="value">{{ q.averagePercent }}%</span>
+          <div class="bar" [style.height.%]="q.averagePercent" [style.background]="color(q.averagePercent)"></div>
+          <span class="label" [title]="q.title">{{ q.title }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ===== DÉTAIL PAR QUIZ ===== -->
+  @for (q of d.quizzes; track q.quizId) {
+    <div class="card quiz">
+      <div class="quiz-head">
+        <img [src]="q.coverImageUrl" [alt]="q.title" />
+        <div class="info">
+          <h3>{{ q.title }}</h3>
+          <p>{{ q.attemptCount }} tentatives · moyenne <strong>{{ q.averagePercent }} %</strong> · meilleure note {{ q.bestPercent }} %</p>
+        </div>
+        @if (q.status === 'PUBLISHED') {
+          <button class="btn secondary" (click)="simulate(q.quizId)" [disabled]="simulating() !== null">
+            {{ simulating() === q.quizId ? 'Simulation…' : '🎲 Simuler 30 étudiants' }}
+          </button>
+        }
+      </div>
+
+      <div class="cols">
+        <div>
+          <h4>❌ Questions les plus ratées</h4>
+          @for (m of q.mostMissed; track m.questionId) {
+            <div class="missed">
+              <p>{{ m.position }}. {{ m.text }}</p>
+              <div class="track">
+                <div class="fill" [style.width.%]="m.missRate"></div>
+              </div>
+              <small>{{ m.missRate }} % d'erreurs ({{ m.missCount }} étudiants)</small>
+            </div>
+          } @empty {
+            <p class="muted">Pas encore de données.</p>
+          }
+        </div>
+
+        <div>
+          <h4>🕒 Dernières copies</h4>
+          @for (a of q.recentAttempts; track $index) {
+            <div class="attempt">
+              <span>{{ a.studentName }}</span>
+              <small>{{ a.createdAt | date:'dd/MM HH:mm' }}</small>
+              <strong [style.color]="color(a.percent)">{{ a.score }}/{{ a.total }}</strong>
+            </div>
+          } @empty {
+            <p class="muted">Aucune tentative.</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+} @else if (!error()) {
+  <p>Chargement…</p>
+}
