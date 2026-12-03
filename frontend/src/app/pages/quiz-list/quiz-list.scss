@@ -1,7 +1,61 @@
+.head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 20px; margin-bottom: 32px;
+  h1 { margin: 8px 0 0; font-size: 40px; }
+}
+
+.segmented {
+  display: flex; gap: 4px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  button {
+    min-height: 38px; padding: 0 14px; border: none; border-radius: 8px;
+    background: transparent; color: var(--muted);
+    font: 600 14px var(--font-body); cursor: pointer;
+    transition: background .15s, color .15s;
+    &:hover { color: var(--text-strong); }
+    &.active { background: var(--primary); color: var(--on-primary); }
+  }
+}
+
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-.quiz-card { padding: 0; overflow: hidden;
-  img { width: 100%; height: 160px; object-fit: cover; display: block; }
-  .body { padding: 16px; }
-  h3 { margin: 0 0 8px; }
-  p { color: var(--muted); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+
+.quiz-card {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  transition: border-color .2s, transform .2s;
+  &:hover { border-color: var(--border-strong); transform: translateY(-3px); }
+  &:hover img { transform: scale(1.05); }
+}
+
+.cover {
+  height: 150px; overflow: hidden; position: relative;
+  img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; filter: saturate(.85); }
+  &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--surface), transparent 60%); }
+}
+
+.body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 4px 20px 20px; }
+.body h2 { margin: 0; font-size: 21px; }
+
+.meta {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; color: var(--muted);
+}
+.level {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  &.easy { color: var(--success); }
+  &.medium { color: var(--warning); }
+  &.hard { color: var(--danger); }
+}
+
+.start { margin-top: auto; justify-content: space-between; }
+
+.skeleton {
+  height: 280px; border-radius: 18px; background: var(--surface);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: .5; } }
+
+.empty { grid-column: 1 / -1; text-align: center; padding: 48px;
+  h3 { margin: 0 0 6px; }
+  p { margin: 0; }
 }

@@ -1,25 +1,47 @@
-<h2>📚 Quiz disponibles</h2>
+<header class="head">
+  <div>
+    <span class="eyebrow">{{ auth.isTeacher() ? 'Quiz publiés' : 'Espace étudiant' }}</span>
+    <h1>Prêt à réviser, {{ firstName() }} ?</h1>
+  </div>
+
+  <div class="segmented" role="group" aria-label="Filtrer par difficulté">
+    @for (f of filters; track f.value) {
+      <button [class.active]="filter() === f.value" (click)="filter.set(f.value)">{{ f.label }}</button>
+    }
+  </div>
+</header>
 
 @if (loading()) {
-  <p>Chargement…</p>
+  <div class="grid">
+    @for (i of [1, 2, 3]; track i) {
+      <div class="skeleton"></div>
+    }
+  </div>
 } @else {
   <div class="grid">
-    @for (quiz of quizzes(); track quiz.id) {
-      <div class="card quiz-card">
-        <img [src]="quiz.coverImageUrl" [alt]="quiz.title" />
+    @for (quiz of filtered(); track quiz.id) {
+      <article class="quiz-card">
+        <div class="cover">
+          <img [src]="quiz.coverImageUrl" [alt]="quiz.title" />
+        </div>
         <div class="body">
-          <h3>{{ quiz.title }}</h3>
-          <p>
-            <span class="badge">{{ quiz.difficulty }}</span>
-            {{ quiz.questionCount }} questions · {{ quiz.createdAt | date:'dd/MM/yyyy' }}
-          </p>
-                    @if (!auth.isTeacher()) {
-            <a class="btn" [routerLink]="['/quizzes', quiz.id]">Commencer ▶</a>
+          <div class="meta">
+            <span class="level" [class]="difficultyClass(quiz.difficulty)">{{ quiz.difficulty }}</span>
+            <span>{{ quiz.questionCount }} questions</span>
+          </div>
+          <h2>{{ quiz.title }}</h2>
+          @if (!auth.isTeacher()) {
+            <a class="btn start" [routerLink]="['/quizzes', quiz.id]">
+              Commencer <span aria-hidden="true">→</span>
+            </a>
           }
         </div>
-      </div>
+      </article>
     } @empty {
-      <p>Aucun quiz publié pour le moment.</p>
+      <div class="empty card">
+        <h3>Aucun quiz ici</h3>
+        <p class="muted">Aucun quiz publié ne correspond à ce filtre pour le moment.</p>
+      </div>
     }
   </div>
 }

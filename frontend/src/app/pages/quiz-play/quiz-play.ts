@@ -13,19 +13,21 @@ export class QuizPlay {
   private api = inject(QuizApi);
   private route = inject(ActivatedRoute);
 
+  readonly letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
   quiz = signal<Quiz | null>(null);
-  /** questionId -> answerId choisi */
   choices = signal<Record<number, number>>({});
   result = signal<AttemptResult | null>(null);
   submitting = signal(false);
   error = signal('');
 
-  /** questionId -> texte de l'explication IA (se remplit mot par mot) */
   explanations = signal<Record<number, string>>({});
   streaming = signal<number | null>(null);
 
   answeredCount = computed(() => Object.keys(this.choices()).length);
-  allAnswered = computed(() => this.answeredCount() === (this.quiz()?.questions.length ?? -1));
+  total = computed(() => this.quiz()?.questions.length ?? 0);
+  allAnswered = computed(() => this.total() > 0 && this.answeredCount() === this.total());
+  progress = computed(() => this.total() ? Math.round(this.answeredCount() * 100 / this.total()) : 0);
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -36,7 +38,7 @@ export class QuizPlay {
   }
 
   choose(questionId: number, answerId: number): void {
-    if (this.result()) return;   // après correction, on ne change plus
+    if (this.result()) return;
     this.choices.update(c => ({ ...c, [questionId]: answerId }));
   }
 
@@ -65,11 +67,10 @@ export class QuizPlay {
     this.streaming.set(questionId);
     try {
       await this.api.explain(attemptId, questionId, text =>
-        // chaque morceau est ajouté au texte déjà affiché
         this.explanations.update(e => ({ ...e, [questionId]: (e[questionId] ?? '') + text }))
       );
     } catch {
-      this.explanations.update(e => ({ ...e, [questionId]: "⚠️ L'IA n'a pas pu répondre." }));
+      this.explanations.update(e => ({ ...e, [questionId]: "L'IA n'a pas pu répondre. Réessaie dans un instant." }));
     } finally {
       this.streaming.set(null);
     }
