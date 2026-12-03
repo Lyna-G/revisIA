@@ -1,4 +1,7 @@
-<h2>📊 Tableau de bord</h2>
+<header class="head">
+  <span class="eyebrow">Espace enseignant</span>
+  <h1>Tableau de bord</h1>
+</header>
 
 @if (error()) {
   <p class="error">{{ error() }}</p>
@@ -6,56 +9,90 @@
 
 @if (data(); as d) {
   <!-- ===== INDICATEURS ===== -->
-  <div class="kpis">
-    <div class="card kpi"><span>Quiz créés</span><strong>{{ d.totalQuizzes }}</strong></div>
-    <div class="card kpi"><span>Quiz publiés</span><strong>{{ d.publishedQuizzes }}</strong></div>
-    <div class="card kpi"><span>Tentatives</span><strong>{{ d.totalAttempts }}</strong></div>
-    <div class="card kpi">
+  <section class="kpis">
+    <div class="kpi">
+      <div class="icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg>
+      </div>
+      <span>Quiz créés</span>
+      <strong>{{ d.totalQuizzes }}</strong>
+    </div>
+    <div class="kpi">
+      <div class="icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <span>Quiz publiés</span>
+      <strong>{{ d.publishedQuizzes }}</strong>
+    </div>
+    <div class="kpi">
+      <div class="icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <span>Tentatives</span>
+      <strong>{{ d.totalAttempts }}</strong>
+    </div>
+    <div class="kpi">
+      <div class="icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      </div>
       <span>Moyenne générale</span>
-      <strong [style.color]="color(d.averagePercent)">{{ d.averagePercent }} %</strong>
+      <strong [style.color]="color(d.averagePercent)">{{ d.averagePercent }}<small>%</small></strong>
     </div>
-  </div>
+  </section>
 
-  <!-- ===== GRAPHIQUE : MOYENNE PAR QUIZ ===== -->
-  <div class="card">
-    <h3>Moyenne par quiz</h3>
-    <div class="chart">
-      @for (q of d.quizzes; track q.quizId) {
-        <div class="bar-col">
-          <span class="value">{{ q.averagePercent }}%</span>
-          <div class="bar" [style.height.%]="q.averagePercent" [style.background]="color(q.averagePercent)"></div>
-          <span class="label" [title]="q.title">{{ q.title }}</span>
-        </div>
-      }
+  <!-- ===== GRAPHIQUE ===== -->
+  <section class="card chart-card">
+    <div class="card-head">
+      <h2>Moyenne par quiz</h2>
+      <span class="muted">en % de bonnes réponses</span>
     </div>
-  </div>
+    <div class="chart">
+      <div class="gridlines" aria-hidden="true">
+        <span>100</span><span>75</span><span class="mid">50</span><span>25</span><span>0</span>
+      </div>
+      <div class="bars">
+        @for (q of d.quizzes; track q.quizId) {
+          <div class="bar-col">
+            <span class="value">{{ q.averagePercent }}%</span>
+            <div class="bar" [style.height.%]="q.averagePercent" [style.background]="color(q.averagePercent)"></div>
+            <span class="label" [title]="q.title">{{ q.title }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
 
   <!-- ===== DÉTAIL PAR QUIZ ===== -->
   @for (q of d.quizzes; track q.quizId) {
-    <div class="card quiz">
+    <section class="card quiz">
       <div class="quiz-head">
         <img [src]="q.coverImageUrl" [alt]="q.title" />
         <div class="info">
-          <h3>{{ q.title }}</h3>
-          <p>{{ q.attemptCount }} tentatives · moyenne <strong>{{ q.averagePercent }} %</strong> · meilleure note {{ q.bestPercent }} %</p>
+          <h2>{{ q.title }}</h2>
+          <div class="stats">
+            <span><strong>{{ q.attemptCount }}</strong> tentatives</span>
+            <span><strong [style.color]="color(q.averagePercent)">{{ q.averagePercent }} %</strong> moyenne</span>
+            <span><strong>{{ q.bestPercent }} %</strong> meilleure note</span>
+          </div>
         </div>
         @if (q.status === 'PUBLISHED') {
           <button class="btn secondary" (click)="simulate(q.quizId)" [disabled]="simulating() !== null">
-            {{ simulating() === q.quizId ? 'Simulation…' : '🎲 Simuler 30 étudiants' }}
+            {{ simulating() === q.quizId ? 'Simulation…' : 'Simuler 30 étudiants' }}
           </button>
         }
       </div>
 
       <div class="cols">
         <div>
-          <h4>❌ Questions les plus ratées</h4>
+          <h3>Questions les plus ratées</h3>
           @for (m of q.mostMissed; track m.questionId) {
             <div class="missed">
-              <p>{{ m.position }}. {{ m.text }}</p>
-              <div class="track">
-                <div class="fill" [style.width.%]="m.missRate"></div>
+              <div class="missed-top">
+                <p><span class="num">{{ m.position }}</span>{{ m.text }}</p>
+                <strong>{{ m.missRate }}%</strong>
               </div>
-              <small>{{ m.missRate }} % d'erreurs ({{ m.missCount }} étudiants)</small>
+              <div class="track"><div class="fill" [style.width.%]="m.missRate"></div></div>
+              <small>{{ m.missCount }} étudiants se sont trompés</small>
             </div>
           } @empty {
             <p class="muted">Pas encore de données.</p>
@@ -63,11 +100,14 @@
         </div>
 
         <div>
-          <h4>🕒 Dernières copies</h4>
+          <h3>Dernières copies</h3>
           @for (a of q.recentAttempts; track $index) {
             <div class="attempt">
-              <span>{{ a.studentName }}</span>
-              <small>{{ a.createdAt | date:'dd/MM HH:mm' }}</small>
+              <span class="avatar">{{ initials(a.studentName) }}</span>
+              <div class="who">
+                <span>{{ a.studentName }}</span>
+                <small>{{ a.createdAt | date:'dd/MM à HH:mm' }}</small>
+              </div>
               <strong [style.color]="color(a.percent)">{{ a.score }}/{{ a.total }}</strong>
             </div>
           } @empty {
@@ -75,8 +115,12 @@
           }
         </div>
       </div>
-    </div>
+    </section>
   }
 } @else if (!error()) {
-  <p>Chargement…</p>
+  <div class="kpis">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="kpi skeleton"></div>
+    }
+  </div>
 }

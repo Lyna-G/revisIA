@@ -23,7 +23,7 @@ export class Dashboard {
   load(): void {
     this.api.dashboard().subscribe({
       next: d => this.data.set(d),
-      error: () => this.error.set('Impossible de charger le tableau de bord')
+      error: () => this.error.set('Impossible de charger le tableau de bord.')
     });
   }
 
@@ -32,14 +32,18 @@ export class Dashboard {
     this.api.simulate(quizId).subscribe({
       next: () => {
         this.simulating.set(null);
-        this.load();                 // on recharge les statistiques
+        this.load();
       },
       error: () => this.simulating.set(null)
     });
   }
 
-  /** Couleur selon la note : rouge < 50 %, orange < 70 %, vert sinon */
+  /** Couleur selon la note : rouge < 50 %, jaune < 70 %, vert sinon */
   color(percent: number): string {
-    return percent < 50 ? 'var(--danger)' : percent < 70 ? '#f59e0b' : 'var(--success)';
+    return percent < 50 ? 'var(--danger)' : percent < 70 ? 'var(--warning)' : 'var(--primary)';
+  }
+
+  initials(name: string): string {
+    return name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
   }
 }
