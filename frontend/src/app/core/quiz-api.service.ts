@@ -36,7 +36,19 @@ export class QuizApi {
   myQuizzes() {
     return this.http.get<Quiz[]>('/api/quizzes/mine');
   }
+  updateQuestion(quizId: number, questionId: number, body: {
+    text: string; explanation: string; answers: { text: string; correct: boolean }[];
+  }) {
+    return this.http.put<Quiz>(`/api/quizzes/${quizId}/questions/${questionId}`, body);
+  }
 
+  deleteQuestion(quizId: number, questionId: number) {
+    return this.http.delete<Quiz>(`/api/quizzes/${quizId}/questions/${questionId}`);
+  }
+
+  publish(quizId: number) {
+    return this.http.post<Quiz>(`/api/quizzes/${quizId}/publish`, {});
+  }
   /** L'étudiant envoie ses réponses -> note + correction */
   submitAttempt(quizId: number, answers: { questionId: number; answerId: number }[]) {
     return this.http.post<AttemptResult>('/api/attempts', { quizId, answers });

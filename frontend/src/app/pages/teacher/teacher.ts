@@ -4,10 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { switchMap, of } from 'rxjs';
 import { QuizApi } from '../../core/quiz-api.service';
 import { Course, Quiz } from '../../core/models';
-
+import { RouterLink } from '@angular/router';                              
 @Component({
   selector: 'app-teacher',
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, RouterLink],
   templateUrl: './teacher.html',
   styleUrl: './teacher.scss'
 })

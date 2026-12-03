@@ -51,7 +51,8 @@
   <div class="card">
     <h2>📋 Mes quiz</h2>
     @for (q of quizzes(); track q.id) {
-      <div class="quiz-row">
+           <div class="quiz-row" [class.clickable]="q.status === 'DRAFT' || q.status === 'PUBLISHED'"
+           [routerLink]="q.status === 'DRAFT' || q.status === 'PUBLISHED' ? ['/teacher/quizzes', q.id] : null">
         <img [src]="q.coverImageUrl" [alt]="q.title" />
         <div class="info">
           <strong>{{ q.title }}</strong>

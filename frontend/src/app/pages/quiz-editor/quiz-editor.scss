@@ -1,0 +1,26 @@
+.back { display: inline-block; margin-bottom: 16px; color: var(--primary); text-decoration: none; font-weight: 600; }
+.header { display: flex; align-items: center; gap: 20px; padding: 0; overflow: hidden; margin-bottom: 20px;
+  img { width: 200px; height: 110px; object-fit: cover; }
+  .info { flex: 1; h2 { margin: 0 0 8px; } p { margin: 0; color: var(--muted); display: flex; gap: 8px; align-items: center; } }
+  .publish { margin-right: 24px; background: var(--success); }
+}
+.question { margin-bottom: 16px; }
+.q-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start;
+  h3 { margin: 0; font-size: 17px; }
+}
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.q-head .actions { margin-top: 0; }
+ul { list-style: none; padding: 0; margin: 12px 0;
+  li { padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; background: #f9fafb; }
+  li.correct { background: #dcfce7; font-weight: 600; }
+}
+label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 14px; }
+.answer-edit { display: flex; gap: 10px; align-items: center; margin-bottom: 8px;
+  input[type=radio] { width: 20px; height: 20px; flex-shrink: 0; }
+}
+.muted { color: var(--muted); }
+.btn.danger { background: #fee2e2; color: var(--danger); }
+.toast {
+  position: fixed; top: 80px; right: 24px; z-index: 10;
+  background: #111827; color: white; padding: 14px 18px; border-radius: 12px;
+}

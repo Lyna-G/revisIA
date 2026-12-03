@@ -1,0 +1,72 @@
+<a routerLink="/teacher" class="back">← Mes quiz</a>
+
+@if (message()) {
+  <div class="toast">{{ message() }}</div>
+}
+
+@if (quiz(); as quiz) {
+  <div class="card header">
+    <img [src]="quiz.coverImageUrl" [alt]="quiz.title" />
+    <div class="info">
+      <h2>{{ quiz.title }}</h2>
+      <p>
+        <span class="badge">{{ quiz.difficulty }}</span>
+        {{ quiz.questions.length }} questions ·
+        <strong>{{ isDraft() ? '📝 Brouillon : relisez les propositions de l’IA' : '✅ Publié' }}</strong>
+      </p>
+    </div>
+    @if (isDraft()) {
+      <button class="btn publish" (click)="publish()">🚀 Publier</button>
+    }
+  </div>
+
+  @for (q of quiz.questions; track q.id) {
+    <div class="card question">
+
+      @if (editingId() === q.id) {
+        <!-- ===== MODE ÉDITION ===== -->
+        <label>Question {{ q.position }}</label>
+        <input [(ngModel)]="form.text" />
+
+        <label>Réponses (cochez la bonne)</label>
+        @for (a of form.answers; track $index) {
+          <div class="answer-edit">
+            <input type="radio" [name]="'correct-' + q.id" [checked]="a.correct" (change)="setCorrect($index)" />
+            <input [(ngModel)]="a.text" />
+          </div>
+        }
+
+        <label>Explication</label>
+        <input [(ngModel)]="form.explanation" />
+
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+        <div class="actions">
+          <button class="btn" (click)="save(q.id)">💾 Enregistrer</button>
+          <button class="btn secondary" (click)="cancel()">Annuler</button>
+        </div>
+
+      } @else {
+        <!-- ===== MODE LECTURE ===== -->
+        <div class="q-head">
+          <h3>{{ q.position }}. {{ q.text }}</h3>
+          @if (isDraft()) {
+            <div class="actions">
+              <button class="btn secondary" (click)="edit(q)">✏️ Modifier</button>
+              <button class="btn danger" (click)="remove(q)">🗑️</button>
+            </div>
+          }
+        </div>
+        <ul>
+          @for (a of q.answers; track a.id) {
+            <li [class.correct]="a.correct">{{ a.correct ? '✔️' : '○' }} {{ a.text }}</li>
+          }
+        </ul>
+        @if (q.explanation) {
+          <p class="muted">💡 {{ q.explanation }}</p>
+        }
+      }
+    </div>
+  }
+}
